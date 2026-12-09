@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Numerics;
 using Fabrick.ENGINE.DEBUG;
 using Fabrick.ENGINE.ENTITY;
@@ -54,10 +55,11 @@ namespace Fabrick.ENGINE.RENDERER
             }
 
             TextureData _TData = FABRICK_TEXTURE_MANAGER.TextureDataList[name];
-            SDL.FRect _FR = new SDL.FRect();
-
-            _FR.W = _W;
-            _FR.H = _H;
+            SDL.FRect _FR = new SDL.FRect
+            {
+                W = _W,
+                H = _H
+            };
 
             _TData.SRC = _FR;
             FABRICK_TEXTURE_MANAGER.TextureDataList[name] = _TData;
@@ -118,27 +120,27 @@ namespace Fabrick.ENGINE.RENDERER
         }
 
         // Default Render
-        public static bool RenderTexture(string name,float Transparency = 0f,  bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None)
+        public static bool RenderTexture(string name, float Transparency = 0f,  bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None)
         {
             SDL.FRect _Dst = FABRICK_TEXTURE_MANAGER.TextureDataList[name].DST;
             
-            return RenderTexture(name, new Vector2(_Dst.X, _Dst.Y),Transparency, isUi, 1, Flip);
+            return RenderTexture(name, new Vector2(_Dst.X, _Dst.Y), 0, Transparency, isUi, 1, Flip);
         }
-        public static bool RenderTexture(string name, Vector2 Pos, float Size = 1, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
+        public static bool RenderTexture(string name, Vector2 Pos, float Angle, float Size = 1, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
         {
             SDL.FRect _Dst = FABRICK_TEXTURE_MANAGER.TextureDataList[name].DST;
             
-            return RenderTexture(name, Pos, new Vector2(_Dst.W, _Dst.H) * Size, Transparency, isUi, Parallax, Flip);
-        }
-
-        public static bool RenderTexture(string name, Vector2 Pos, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
-        {
-            SDL.FRect _Dst = FABRICK_TEXTURE_MANAGER.TextureDataList[name].DST;
-            
-            return RenderTexture(name, Pos, new Vector2(_Dst.W, _Dst.H), Transparency, isUi, Parallax, Flip);
+            return RenderTexture(name, Pos, new Vector2(_Dst.W, _Dst.H) * Size, Angle, Transparency, isUi, Parallax, Flip);
         }
 
-        public static bool RenderTexture(string name, Vector2 DPos, Vector2 DSize, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
+        public static bool RenderTexture(string name, Vector2 Pos, float Angle, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
+        {
+            SDL.FRect _Dst = FABRICK_TEXTURE_MANAGER.TextureDataList[name].DST;
+            
+            return RenderTexture(name, Pos, new Vector2(_Dst.W, _Dst.H), Angle, Transparency, isUi, Parallax, Flip);
+        }
+
+        public static bool RenderTexture(string name, Vector2 DPos, Vector2 DSize, float Angle, float Transparency = 0f, bool isUi = false, float Parallax = 1, SDL.FlipMode Flip = SDL.FlipMode.None)
         {
             if (!FABRICK_TEXTURE_MANAGER.TextureDataList.ContainsKey(name))
             {
@@ -148,12 +150,7 @@ namespace Fabrick.ENGINE.RENDERER
 
             TextureData _TData = FABRICK_TEXTURE_MANAGER.TextureDataList[name];
             
-            return RenderTexture(name, DPos, DSize, new Vector2(_TData.SRC.X, _TData.SRC.X), new Vector2(_TData.SRC.W, _TData.SRC.H), Transparency, isUi, Flip, Parallax);
-        }
-
-        public static bool RenderTexture(string name, Vector2 DPos, Vector2 DSize, Vector2 SPos, Vector2 SSize, float Transparency = 0f, bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None, float Parallax = 1)
-        {
-            return RenderTexture(name, DPos, DSize, SPos, SSize, 0, Transparency, isUi, Flip, Parallax);
+            return RenderTexture(name, DPos, DSize, new Vector2(_TData.SRC.X, _TData.SRC.X), new Vector2(_TData.SRC.W, _TData.SRC.H), Angle, Transparency, isUi, Flip, Parallax);
         }
         public static bool RenderTexture(string name, Vector2 DPos, Vector2 DSize, Vector2 SPos, Vector2 SSize, float Angle, float Transparency = 0f, bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None, float Parallax = 1)
         {
@@ -170,7 +167,7 @@ namespace Fabrick.ENGINE.RENDERER
 
             TextureData _TData = FABRICK_TEXTURE_MANAGER.TextureDataList[name];
             
-            SDL.FRect _Dst, _Src = new SDL.FRect();
+            SDL.FRect _Dst, _Src = new();
             _Dst.X = DPos.X;
             _Dst.Y = DPos.Y;
             _Dst.W = DSize.X;
@@ -200,35 +197,37 @@ namespace Fabrick.ENGINE.RENDERER
         }
         private static bool RenderTexture(nint Tex, SDL.FRect Dst, SDL.FRect Src, float Angle, Vector2 CenterPoint, SDL.FlipMode Flip, float Transparency = 0f, bool isUi = false, float Parallax = 1)
         {
+            //SDL.GetTextureSize(Tex, out float WTEX, out float HTEX);
             if (!isUi)
             {
-                Vector2 OriPos = new Vector2(Dst.X, Dst.Y);
-
-                FABRICK_TRANSFORM T = FABRICK_CAMERA_MANAGER.WorldToScreen(OriPos, new Vector2(Dst.W, Dst.H), Angle, Parallax); // -128, -128
+                FABRICK_TRANSFORM T = FABRICK_CAMERA_MANAGER.WorldToScreen(new Vector2(Dst.X, Dst.Y), new Vector2(Dst.W, Dst.H), Angle, Parallax); // -128, -128
 
                 Dst.X = T.GetActualPosition().X;
                 Dst.Y = T.GetActualPosition().Y;
 
-                Vector2 Center = new Vector2(Dst.X, Dst.Y);
+                //Vector2 Center = new Vector2(Dst.X, Dst.Y);
                 float SIN = T.GetSin();
                 float COS = T.GetCos();
 
-                Dst.X = Center.X - CenterPoint.X * COS * FABRICK_CAMERA_MANAGER.GetCamZoom() + CenterPoint.Y * SIN * FABRICK_CAMERA_MANAGER.GetCamZoom();
-                Dst.Y = Center.Y - CenterPoint.X * SIN * FABRICK_CAMERA_MANAGER.GetCamZoom() - CenterPoint.Y * COS * FABRICK_CAMERA_MANAGER.GetCamZoom();
+                //Dst.X = Center.X * COS * FABRICK_CAMERA_MANAGER.GetCamZoom() + Center.Y * SIN * FABRICK_CAMERA_MANAGER.GetCamZoom();
+                //Dst.Y = Center.X * SIN * FABRICK_CAMERA_MANAGER.GetCamZoom() + Center.Y * COS * FABRICK_CAMERA_MANAGER.GetCamZoom();
 
                 Dst.W = T.GetSize().X;
                 Dst.H = T.GetSize().Y;
+                
+                
                 Angle = T.GetAngle();
             }
-            else
+
+            SDL.FPoint FP = new()
             {
-                Dst.X = Dst.X - CenterPoint.X;
-                Dst.Y = Dst.Y - CenterPoint.Y;
-            }
-            
-            SDL.FPoint FP = new();
-            FP.X = 0;
-            FP.Y = 0;
+                X = 0,
+                Y = 0
+            };
+            Vector2 Scale = new(Dst.W / Src.W, Dst.H / Src.H);
+            Vector2 ScaledOffset = CenterPoint * Scale;
+            Dst.X = Dst.X - ScaledOffset.X;
+            Dst.Y = Dst.Y - ScaledOffset.Y;
 
             SDL.SetTextureAlphaModFloat(Tex, 1f - Transparency);
 

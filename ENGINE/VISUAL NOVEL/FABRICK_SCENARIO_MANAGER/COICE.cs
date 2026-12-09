@@ -16,7 +16,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
         }
         internal static void CoiceInitialize()
         {
-            CoiceEntity?.EntityInitialize();
+            if(ThisEngine != null) CoiceEntity?.EntityInitialize(ThisEngine);
         }
         internal static void CoiceUpdate()
         {

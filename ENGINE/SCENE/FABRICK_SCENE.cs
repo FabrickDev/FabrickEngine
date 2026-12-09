@@ -1,4 +1,5 @@
-﻿using Fabrick.ENGINE.DEBUG;
+﻿using System.Runtime.Serialization;
+using Fabrick.ENGINE.DEBUG;
 using Fabrick.ENGINE.ENTITY;
 
 namespace Fabrick.ENGINE.SCENE_MANAGER
@@ -12,10 +13,14 @@ namespace Fabrick.ENGINE.SCENE_MANAGER
         public override void Initialize()
         {
             if(IsNew) return;
-            if (FABRICK_ENTITY_RWDATA.ReadEntityData(SceneName))
+            if (FABRICK_ENTITY_RWDATA.ReadEntityData(SceneName) && Engine is not null)
             {
                 FABRICK_DEBUG.Log($"[FABRICK_SCENE : {SceneName}] Initializing All Entity");
-                FABRICK_ENTITY_MANAGER.InitializeAllEntity();
+                FABRICK_ENTITY_MANAGER.InitializeAllEntity(Engine);
+            }
+            if (Engine is null)
+            {
+                FABRICK_DEBUG.SimpleMessageWarning($"[{this.SceneName}] Engine is Null!!!");
             }
             FABRICK_DEBUG.Log($"[FABRICK_SCENE : {SceneName}] Current Entity Order: {FABRICK_ENTITY_MANAGER.EntityOrder}");
             FABRICK_DEBUG.Log($"[FABRICK_SCENE : {SceneName}] Current Unremovable Entity Order: {FABRICK_ENTITY_MANAGER.UnremovableEntityOrder}");

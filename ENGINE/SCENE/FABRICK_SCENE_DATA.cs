@@ -31,10 +31,11 @@ namespace Fabrick.ENGINE.SCENE_MANAGER
             return new();
         }
 
-        internal void SceneInitialize()
+        internal void SceneInitialize(FABRICK_ENGINE Engine)
         {
             if(Initialized) return;
             FABRICK_DEBUG.Log($"[FABRICK_SCENE_DATA : {SceneName}] Initialize Scene...");
+            this.Engine = Engine;
             Leaved = false;
             Initialized = true;
 

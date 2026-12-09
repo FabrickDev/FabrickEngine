@@ -39,7 +39,7 @@ namespace Fabrick.ENGINE.CORE
         }
         private void DisappearHandle()
         {
-            if (EngineWantToExit)
+            if (EngineWantToExit & !FABRICK_WINDOW.WaitOtherToExit)
             {
                 if (WindowTransparencyAnimation < 0f)
                 {
@@ -50,7 +50,7 @@ namespace Fabrick.ENGINE.CORE
                     OutroAnimation += DeltaTime;
                     int Anim = Convert.ToInt16(OutroAnimation * 255f);
                     AnimBGColor = new(AnimBGColor.R, AnimBGColor.G, AnimBGColor.B, Convert.ToByte(FABRICK_MATH.Clamp(Anim, 0, 255)));
-                    FABRICK_COLOR _TextColor = new(DefaultLogicalBackgroundColor.R, DefaultLogicalBackgroundColor.G, DefaultLogicalBackgroundColor.B, Convert.ToByte(FABRICK_MATH.Clamp(Anim, 0, 255)));
+                    FABRICK_COLOR _TextColor = new(FABRICK_WINDOW.DefaultLogicalBackgroundColor.R, FABRICK_WINDOW.DefaultLogicalBackgroundColor.G, FABRICK_WINDOW.DefaultLogicalBackgroundColor.B, Convert.ToByte(FABRICK_MATH.Clamp(Anim, 0, 255)));
                     FABRICK_DRAW_SHAPE.DrawFillRect_UI(Vector2.Zero, LogicalResolution, AnimBGColor);
                     FABRICK_DRAW_TEXT.DrawTextAdvanced(OutroText, FABRICK_DRAW_TEXT.DefaultFontName, (LogicalResolution / 2) - new Vector2(0, TextSize.Y / 2), 12f, _TextColor, Algin.Center, out TextSize, 0, 0, true, true);
                 }

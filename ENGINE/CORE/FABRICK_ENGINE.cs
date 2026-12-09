@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Numerics;
 using SDL3;
 using Fabrick.ENGINE.DEBUG;
@@ -11,7 +10,6 @@ using Fabrick.ENGINE.ANIMATION;
 using Fabrick.ENGINE.MATH;
 using Fabrick.ENGINE.IOFILES;
 using Fabrick.ENGINE.VISUAL_NOVEL;
-using System.Data;
 
 /*
     References:
@@ -41,11 +39,6 @@ namespace Fabrick.ENGINE.CORE
         private nint TargetScene;
         private int TargetSceneX, TargetSceneY = 0;
 
-        // Color "3F1E11"
-        private FABRICK_COLOR DefaultBackgroundColor = new FABRICK_COLOR(0x3F, 0x1E, 0x11, 0xFF);
-        // Color FFF3D1
-        private FABRICK_COLOR DefaultLogicalBackgroundColor = new FABRICK_COLOR(0xFF, 0xF3, 0xD1, 0xFF);
-
         public string AssetsDataPath = @"D:\PROJECT\BATARA\FABRICK_ENGINE\FABRICK_ENGINE\ASSETS";
         public string SaveDataPath = @"D:\PROJECT\BATARA\FABRICK_ENGINE\FABRICK_ENGINE\SAVES";
 
@@ -62,10 +55,8 @@ namespace Fabrick.ENGINE.CORE
         private UInt16 RenderList_I = 0;
         private bool RenderList_Error = false;
 
-        private bool EngineWantToExit = false;
-        private bool EngineRunning = true;
-        private bool RenderingVSync = false;
-        private bool RenderingFullScreen = false;
+        public bool EngineWantToExit = false;
+        internal bool EngineRunning = true;
         private Vector2 LogicalResolution = new Vector2(1920, 1080);
         private int ActualResolutionX, ActualResolutionY;
 
@@ -98,8 +89,11 @@ namespace Fabrick.ENGINE.CORE
             IsDevMode = state;
         }
         // Initialize Render Engine
-        public bool Initialize(string WindowName, int Width, int Height, bool FullScreen, int VSync, string? AssetsDataPath, string? SaveDataPath)
+        public bool Initialize(string WindowName, int Width, int Height, bool FullScreen, int VSync, string? AssetsDataPath, string? SaveDataPath, bool AutoChangeWindowSize = true)
         {
+            LogicalResolution.X = Width;
+            LogicalResolution.Y = Height;
+            
             FABRICK_DEBUG.Log("[FABRICK_ENGINE] |=============== FABRICK ENGINE ===============|");
             FABRICK_DEBUG.Log("[FABRICK_ENGINE] Fabrick Engine Initialize Phase!!");
 
@@ -187,10 +181,17 @@ namespace Fabrick.ENGINE.CORE
             // }
             
             //window = SDL.CreateWindow(WindowName, Width, Height, SDL.WindowFlags.Transparent);
-            window = SDL.CreateWindow(WindowName, Width, Height, 0);
-            device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, null);
-            //renderer = SDL.CreateRenderer(window, null);
-            renderer = SDL.CreateGPURenderer(device, window);
+            window = SDL.CreateWindow(WindowName, Width, Height, SDL.WindowFlags.Transparent);
+            SDL.SetWindowOpacity(window, 0);
+            //device = SDL.CreateGPUDevice(SDL.GPUShaderFormat.SPIRV, true, null);
+            //renderer = SDL.CreateGPURenderer(device, window);
+            renderer = SDL.CreateRenderer(window, null);
+
+            FABRICK_WINDOW.Window = window;
+            FABRICK_WINDOW.Renderer = renderer;
+            FABRICK_WINDOW.LogicalWidth = (int)LogicalResolution.X;
+            FABRICK_WINDOW.LogicalHeight = (int)LogicalResolution.Y;
+
             if (renderer == 0)
             {
                 FABRICK_DEBUG.SimpleMessageError("[FABRICK_ENGINE] " + SDL.GetError());
@@ -201,6 +202,8 @@ namespace Fabrick.ENGINE.CORE
 
             FABRICK_SHADER_MANAGER.GPUDevice = device;
             FABRICK_SHADER_MANAGER.renderer = renderer;
+
+            FABRICK_WINDOW.Initialize(this);
             // if (!SDL.CreateWindowAndRenderer(WindowName, Width, Height, 0, out window, out renderer))
             // {
             //    FABRICK_DEBUG.SimpleMessageError($"Error creating window and renderer: {SDL.GetError()}");
@@ -220,12 +223,12 @@ namespace Fabrick.ENGINE.CORE
             if (VSync == 1)
             {
                 FABRICK_DEBUG.Log("[FABRICK_ENGINE] VSync On!!");
-                RenderingVSync = true;
+                FABRICK_WINDOW.RenderingVSync = true;
             }
             else
             {
                 FABRICK_DEBUG.Log("[FABRICK_ENGINE] VSync Off!!");
-                RenderingVSync = false;
+                FABRICK_WINDOW.RenderingVSync = false;
             }
 
             // Random Bullshit
@@ -243,8 +246,7 @@ namespace Fabrick.ENGINE.CORE
             //    SDL_LOGICAL_PRESENTATION_INTEGER_SCALE   /**< The rendered content is scaled up by integer multiples to fit the output resolution */
             //} SDL_RendererLogicalPresentation;
 
-            LogicalResolution.X = Width;
-            LogicalResolution.Y = Height;
+            
             FABRICK_DEBUG.Log($"[FABRICK_ENGINE] Set logical/development resolution: X: {Width}, Y: {Height}.");
             SDL.SetRenderLogicalPresentation(renderer, (int)LogicalResolution.X, (int)LogicalResolution.Y, SDL.RendererLogicalPresentation.Letterbox);
     
@@ -261,11 +263,14 @@ namespace Fabrick.ENGINE.CORE
             SDL.SetWindowFullscreen(window, FullScreen);
 
             // Always Set Window to Half Size of Screen
-            SDL.DisplayMode? DisplayMode = SDL.GetCurrentDisplayMode(SDL.GetPrimaryDisplay()).Value;
-            if (DisplayMode.HasValue && !FullScreen)
+            if (AutoChangeWindowSize)
             {
-                SDL.SetWindowSize(window, DisplayMode.Value.W / 2, DisplayMode.Value.H / 2);
-                SDL.SetWindowPosition(window, DisplayMode.Value.W / 4, DisplayMode.Value.H / 4);
+                SDL.DisplayMode? DisplayMode = SDL.GetCurrentDisplayMode(SDL.GetPrimaryDisplay()).Value;
+                if (DisplayMode.HasValue && !FullScreen)
+                {
+                    SDL.SetWindowSize(window, DisplayMode.Value.W / 2, DisplayMode.Value.H / 2);
+                    SDL.SetWindowPosition(window, DisplayMode.Value.W / 4, DisplayMode.Value.H / 4);
+                }
             }
 
             // Main Componen
@@ -299,6 +304,7 @@ namespace Fabrick.ENGINE.CORE
             // Loop
             while (EngineRunning)
             {
+                FABRICK_WINDOW.Update(this);
                 // Deltatime & FPS Cacl
                 StartPerformanceCounter = EndPerformanceCounter;
                 prevTime = nowTime;
@@ -371,20 +377,30 @@ namespace Fabrick.ENGINE.CORE
                     }
                 }
 
-
+                /*
+                1. Set Target Render (Like Canvas)
+                2. Draw BG
+                3. Draw Entire Engine
+                4. Set Target Render to Zero (Stop Canvas For Rendering)
+                5. CLear Renderer
+                6.a Apply Shader
+                6. Draw Canvas/TargetScene
+                6.b Clear Shader
+                7. Render Present
+                */
                 SDL.SetRenderTarget(renderer, TargetScene);
                 SDL.SetRenderLogicalPresentation(renderer, (int)LogicalResolution.X, (int)LogicalResolution.Y, SDL.RendererLogicalPresentation.Letterbox);
-                SDL.SetRenderDrawColor(renderer, DefaultBackgroundColor.R, DefaultBackgroundColor.G, DefaultBackgroundColor.B, DefaultBackgroundColor.A);
+                SDL.SetRenderDrawColor(renderer, FABRICK_WINDOW.DefaultBackgroundColor.R, FABRICK_WINDOW.DefaultBackgroundColor.G, FABRICK_WINDOW.DefaultBackgroundColor.B, FABRICK_WINDOW.DefaultBackgroundColor.A);
                 SDL.RenderClear(renderer);
                 
-                FABRICK_DRAW_SHAPE.DrawFillRect_UI(Vector2.Zero, LogicalResolution, DefaultLogicalBackgroundColor);
+                FABRICK_DRAW_SHAPE.DrawFillRect_UI(Vector2.Zero, LogicalResolution, FABRICK_WINDOW.DefaultLogicalBackgroundColor);
 
                 MainComponentUpdate();
                 UpdateEx();
                 DevEditorListener();
 
                 SDL.SetRenderTarget(renderer, nint.Zero);
-                SDL.SetRenderDrawColor(renderer, DefaultBackgroundColor.R, DefaultBackgroundColor.G, DefaultBackgroundColor.B, DefaultBackgroundColor.A);
+                SDL.SetRenderDrawColor(renderer, FABRICK_WINDOW.DefaultBackgroundColor.R, FABRICK_WINDOW.DefaultBackgroundColor.G, FABRICK_WINDOW.DefaultBackgroundColor.B, FABRICK_WINDOW.DefaultBackgroundColor.A);
                 SDL.RenderClear(renderer);
                 
                 //SDL.SetGPURenderState(renderer, RenderState);
@@ -422,13 +438,9 @@ namespace Fabrick.ENGINE.CORE
                     }
                 }
             }
-            // Loop After Update
-            FABRICK_ANIMATION_FRAME_PLAY.Update();
-            // Cleanup and Reset Worker AutoPlay Frame Animation
-            SPRITE_SHEET_MANAGER.AutoPlayCleanWorker();
-            SPRITE_SHEET_MANAGER.AutoPlayResetInUseWorker();
+            
             // Render Loop
-            DrawFPS();
+            //DrawFPS();
             AppearHandle();
         }
         private void TargetSceneResizeHandle()
@@ -472,7 +484,7 @@ namespace Fabrick.ENGINE.CORE
 
             // Dev Purpose
             FABRICK_DEBUG.Log("[FABRICK_ENGINE] Initialize Dev Editor Manager...");
-            EDITOR_MANAGER.Initialize();
+            EDITOR_MANAGER.Initialize(this);
         }
         private void MainComponentUpdate()
         {
@@ -485,6 +497,11 @@ namespace Fabrick.ENGINE.CORE
                 FABRICK_DEBUG.SimpleMessageError(SDL.GetError());
             }
             SDL.GetWindowSize(window, out ActualResolutionX, out ActualResolutionY);
+            // Loop After Update
+            FABRICK_ANIMATION_FRAME_PLAY.Update();
+            // Cleanup and Reset Worker AutoPlay Frame Animation
+            SPRITE_SHEET_MANAGER.AutoPlayCleanWorker();
+            SPRITE_SHEET_MANAGER.AutoPlayResetInUseWorker();
             // DrawShape Update
             FABRICK_DRAW_SHAPE.Update(this);
             SPRITE_SHEET_MANAGER.DeltaTime = DeltaTime;
@@ -506,7 +523,7 @@ namespace Fabrick.ENGINE.CORE
         {
             if (FABRICK_INPUT.IsKeyPressed(FABRICK_GLOBAL_VARIABLE_MANAGER.GlobalVariableDataList["Engine.FullscreenKey"].variableValue_KEYBOARD))
             {
-                SetFullScreen(!IsFullScreen());
+                FABRICK_WINDOW.SetFullScreen(!FABRICK_WINDOW.IsFullScreen());
             }
         }
 
@@ -532,41 +549,6 @@ namespace Fabrick.ENGINE.CORE
         public nint GetRenderer()
         {
             return renderer;
-        }
-        
-        // Window Flag Setting
-        public void SetResizeableWindow(bool state)
-        {
-            SDL.SetWindowResizable(window, state);
-        }
-
-        // Get/Set Rendering Feature
-        public void SetFullScreen(bool state)
-        {
-            RenderingFullScreen = state;
-            SDL.SetWindowFullscreen(window, state);
-        }
-        public bool IsFullScreen()
-        {
-            return RenderingFullScreen;
-        }
-        public void SetVSync(bool state)
-        {
-            int state_i = 0;
-            if (state)
-            {
-                state_i = 1;
-            }
-            else
-            {
-                state_i = 0;
-            }
-            RenderingVSync = state;
-            SDL.SetRenderVSync(renderer, state_i);
-        }
-        public bool IsVSync()
-        {
-            return RenderingVSync;
         }
         public Vector2 GetLogicalResolution()
         {

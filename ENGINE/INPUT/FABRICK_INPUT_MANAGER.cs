@@ -202,7 +202,28 @@ namespace Fabrick.ENGINE.INPUT
                 return Vector2.Zero;
             }
         }
-
+        public static Vector2 GetMousePosWindow(bool Normalize = false)
+        {
+            /*
+            If normalize, output is between 0 to Logical Resolution, else output is between 0 to Actual Resolution
+            */
+            if (ThisEngine is not null)
+            {
+                Vector2 WindowPos = FABRICK_WINDOW.GetWindowPosition();
+                SDL.GetMouseState(out float X, out float Y);
+                Vector2 MousePos = new Vector2(X, Y) + WindowPos;
+                if (Normalize)
+                {
+                    MousePos /= FABRICK_WINDOW.GetScreenSize();
+                    MousePos *= ThisEngine.GetLogicalResolution();
+                }
+                return MousePos;
+            }
+            else
+            {
+                return Vector2.Zero;
+            }
+        }
         internal static bool IsKeyDown(object sDLK_ESCAPE)
         {
             throw new NotImplementedException();

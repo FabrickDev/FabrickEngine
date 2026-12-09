@@ -30,18 +30,22 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
         public static bool FormValueNext = true;
 
         private static List<string> NextModuleToExecute = new();
+
+        // Camera management
+        internal static bool UseVNCam = false;
+        internal static string PreviousCamera = "";
+        internal static string VisualNovelCamera = "VISUAL_NOVEL_CAM";
         internal static void InitializeScenarioHandle(FABRICK_ENGINE Engine)
         {
             ThisEngine = Engine;
             // Testing Purpose
             FABRICK_CAMERA VN_CAMERA = new(Vector2.Zero, ThisEngine.GetLogicalResolution());
-            FABRICK_CAMERA_MANAGER.AssignCamera("VISUAL NOVEL CAM", VN_CAMERA);
+            FABRICK_CAMERA_MANAGER.AssignCamera(VisualNovelCamera, VN_CAMERA);
             AddScenario("Testing Scenario", "Test");
         }
         
         internal static void RunScenarioHandle()
         {
-            // How to pause scenario?
 
             // Testing Scenario Run
             if (FABRICK_INPUT.IsKeyDown(SDL.Scancode.F2))
@@ -55,9 +59,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
             }
             if (VisualNovelEnded)
             {
-                VisualNovelCast = "";
-                VisualNovelText = "";
-                FABRICK_SCENE_MANAGER.StopOverlaySceneRun(VisualNovelSceneName);
+                
                 VisualNovelEnded = false;
             }
             if (string.IsNullOrEmpty(CurrentScenario))
@@ -70,7 +72,16 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
             }
             if (VisualNovelRunning)
             {
+                // Transition are finished
                 VisualNovelStarting = false;
+
+                // After some transition, use VN Camera
+                if (UseVNCam)
+                {
+                    PreviousCamera = FABRICK_CAMERA_MANAGER.GetCurrentCamera();
+                    FABRICK_CAMERA_MANAGER.SetCurrentCamera(VisualNovelCamera);
+                    UseVNCam = false;
+                }
             }
             if (!VisualNovelTextNext || VisualNovelStarting) // Maybe Can be Paused By: VisualNovelDialogue, Coice, and Input
             {
@@ -88,6 +99,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
                 VisualNovelEnding = false;
                 CoiceList.Clear();
                 SelectedCoice = "";
+                UseVNCam = StartData.UseVNCamera;
                 FABRICK_DEBUG.Log("[FABRICK_SCENARIO_MANAGER] Starting Scenario: " + CurrentScenario);
                 return;
             }
@@ -227,6 +239,9 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
                     VisualNovelCast = "";
                     VisualNovelText = "";
                     CurrentScenario = "";
+                    FABRICK_CAMERA_MANAGER.SetCurrentCamera(PreviousCamera);
+                    UseVNCam = false;
+                    //FABRICK_SCENE_MANAGER.StopOverlaySceneRun(VisualNovelSceneName);
                 }
             }
         }

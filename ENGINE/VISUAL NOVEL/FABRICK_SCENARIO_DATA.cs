@@ -33,8 +33,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
         public string ModuleId {get; set;} = "";
         public float PosX {get; set;} = 0f;
         public float PosY {get; set;} = 0f;
-        public bool IsStart {get; set;} = false;
-        public bool IsFinishedModule {get; set;} = false;
+        public bool UseVNCamera {get; set;} = true;
         //public List<string> OutputToModule {get; set;} = new();
         public Dictionary<string, List<string>> OutputToModule {get; set;} = new();
 

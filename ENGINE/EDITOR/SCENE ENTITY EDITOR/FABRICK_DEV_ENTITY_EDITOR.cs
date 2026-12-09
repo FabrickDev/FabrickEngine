@@ -167,6 +167,7 @@ namespace Fabrick.ENGINE.EDITOR
                             MANIPULATOR.SetPosition(ThisEntity.Transform.GetPosition());
                             MANIPULATOR.SetActiveState(true);
                             FABRICK_ENTITY_MANAGER.ENTITY_LIST[FABRICK_ENTITY_MANAGER.ENTITY_LIST.IndexOf(ThisEntity)].Transform = MANIPULATOR.UpdateEntity(ThisEntity.Transform);
+                            FABRICK_DEBUG.Log($"[FABRICK_DEV_ENTITY_EDITOR] Updating Entity: {ThisEntity.Name}, ID: {ThisEntity.Id}, Category: {ThisEntity.Category}, Position: {ThisEntity.Transform.GetPosition()}");
                         }
                     }
                     foreach (FABRICK_ENTITY ThisEntity in FABRICK_ENTITY_MANAGER.UNREMOVABLE_ENTITY_LIST)

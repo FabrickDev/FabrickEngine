@@ -17,7 +17,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
         }
         internal static void DialogueTextInitialize()
         {
-            ThisDialogueText?.EntityInitialize();
+            if(ThisEngine != null) ThisDialogueText?.EntityInitialize(ThisEngine);
         }
         internal static void DialogueTextUpdate()
         {

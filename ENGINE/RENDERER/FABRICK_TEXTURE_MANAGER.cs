@@ -57,6 +57,41 @@ namespace Fabrick.ENGINE.RENDERER
         {
             AssignTexture(Category + "." +Name, Category, Name, true, Format);
         }
+        public static void AssignTextureNoFile(string Name, string Category, nint Texture)
+        {
+            FABRICK_DEBUG.Log($"[FABRICK_TEXTURE_MANAGER] Assign Texture No File: {Name}, Category: {Category}");
+            string FinalName = Name + "@" + Category;
+            if (TextureDataList.ContainsKey(FinalName))
+            {
+                FABRICK_DEBUG.SimpleMessageWarning($"[FABRICK_TEXTURE_MANAGER] Cannot Add Texture cuz already exist: {FinalName}");
+                return;
+            }
+            if(!SDL.GetTextureSize(Texture, out float _W, out float _H))
+            {
+                FABRICK_DEBUG.SimpleMessageError($"[FABRICK_TEXTURE_MANAGER] Error Get Texture Size: {SDL.GetError()}");
+                return;
+            }
+            
+            TextureData _Data = new()
+            {
+                Texture = Texture,
+                SRC = new SDL.FRect
+                {
+                    X = 0,
+                    Y = 0,
+                    W = _W,
+                    H = _H
+                },
+                DST = new SDL.FRect
+                {
+                    X = 0,
+                    Y = 0,
+                    W = _W,
+                    H = _H
+                },
+            };
+            TextureDataList.Add(FinalName, _Data);
+        }
         public static void AssignTexture(string name, string Directory, string filename, bool EnginePath = true, string FileFormat = "png")
         {
             if (TextureDataList.ContainsKey(name))
@@ -64,8 +99,9 @@ namespace Fabrick.ENGINE.RENDERER
                 FABRICK_DEBUG.Log($"[FABRICK_TEXTURE_MANAGER] Cannot add texture name: {name} cus it already exist!!");
                 return;
             }
-            string PT = "";
+            
             filename = filename + "." + FileFormat;
+            string PT;
             if (EnginePath)
             {
                 PT = Path.Combine(ThisAssetsPath, TextureDefaultDirectory, Directory, filename);
@@ -84,12 +120,14 @@ namespace Fabrick.ENGINE.RENDERER
             nint Tex = SDL.CreateTextureFromSurface(renderer, Surf);
             SDL.DestroySurface(Surf);
 
-            TextureData _data = new TextureData();
-            _data.Texture = Tex;
-            _data.FileName = filename;
-            _data.Directory = Directory;
+            TextureData _data = new TextureData
+            {
+                Texture = Tex,
+                FileName = filename,
+                Directory = Directory
+            };
 
-            if(!SDL.GetTextureSize(_data.Texture, out float _W, out float _H))
+            if (!SDL.GetTextureSize(_data.Texture, out float _W, out float _H))
             {
                 FABRICK_DEBUG.SimpleMessageError($"[FABRICK_TEXTURE_MANAGER] Error Get Texture Size: {SDL.GetError()}");
             }
@@ -147,14 +185,14 @@ namespace Fabrick.ENGINE.RENDERER
         }
         internal static void UnloadAllTexture()
         {
-            if (FABRICK_TEXTURE_MANAGER.TextureDataList.Count == 0)
+            if (TextureDataList.Count == 0)
             {
                 return;
             }
             SDL.Log("[FABRICK_TEXTURE_MANAGER] Unloading All Texture...");
 
             Dictionary<string, TextureData>.ValueCollection AllTexture = TextureDataList.Values;
-            List<TextureData> TextureList = new List<TextureData>(AllTexture);
+            List<TextureData> TextureList = AllTexture.ToList();
             foreach (TextureData ThisTexture in TextureList)
             {
                 FABRICK_DEBUG.Log($"Unloading: {ThisTexture.Directory} | {ThisTexture.FileName}");
@@ -164,14 +202,14 @@ namespace Fabrick.ENGINE.RENDERER
         }
         internal static void DevUnloadAllTexture()
         {
-            if (FABRICK_TEXTURE_MANAGER.DevTextureDataList.Count == 0)
+            if (DevTextureDataList.Count == 0)
             {
                 return;
             }
             SDL.Log("[FABRICK_TEXTURE_MANAGER] Unloading All Dev Texture...");
 
-            Dictionary<string, TextureData>.ValueCollection AllTexture = FABRICK_TEXTURE_MANAGER.DevTextureDataList.Values;
-            List<TextureData> TextureList = new List<TextureData>(AllTexture);
+            Dictionary<string, TextureData>.ValueCollection AllTexture = DevTextureDataList.Values;
+            List<TextureData> TextureList = AllTexture.ToList();
             foreach (TextureData ThisTexture in TextureList)
             {
                 SDL.DestroyTexture(ThisTexture.Texture);

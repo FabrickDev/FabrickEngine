@@ -4,6 +4,7 @@ using Fabrick.ENGINE.INPUT;
 using Fabrick.ENGINE.RENDERER;
 using Fabrick.ENGINE.EDITOR;
 using Fabrick.ENGINE.SCENE_MANAGER;
+using System.Numerics;
 
 
 namespace Fabrick.ENGINE.CORE
@@ -14,6 +15,8 @@ namespace Fabrick.ENGINE.CORE
         private bool IsDevMode = false;
         private bool LeavingDevMode = true;
         internal bool IsEditorMode = false;
+        internal Vector2 PrevLogicalResolution = Vector2.Zero;
+        internal Vector2 EditorLogicalResolution = new(1920, 1080);
 
         private void DevEditorListener()
         {
@@ -46,6 +49,9 @@ namespace Fabrick.ENGINE.CORE
                         {
                             FABRICK_CAMERA_MANAGER.SetCurrentCamera(EDITOR_MANAGER.LastEditorCamera);
                         }
+                        PrevLogicalResolution = LogicalResolution;
+                        LogicalResolution = EditorLogicalResolution;
+                        SDL.SetRenderLogicalPresentation(renderer, (int)LogicalResolution.X, (int)LogicalResolution.Y, SDL.RendererLogicalPresentation.Letterbox);
                         FABRICK_DEBUG.Log("[FABRICK_ENGINE] Editor Mode: On");
                     }
                     else
@@ -62,6 +68,8 @@ namespace Fabrick.ENGINE.CORE
                         EDITOR_MANAGER.LastEditorCamera = FABRICK_CAMERA_MANAGER.GetCurrentCamera();
                         FABRICK_CAMERA_MANAGER.SetCurrentCamera(EDITOR_MANAGER.LastEngineCamera);
                         FABRICK_DRAW_TEXT.RemoveCacheByCategory(FABRICK_DRAW_TEXT.DevTextTagCache);
+                        LogicalResolution = PrevLogicalResolution;
+                        SDL.SetRenderLogicalPresentation(renderer, (int)LogicalResolution.X, (int)LogicalResolution.Y, SDL.RendererLogicalPresentation.Letterbox);
                         FABRICK_DEBUG.Log("[FABRICK_ENGINE] Editor Mode: Off");
                     }
                 }
@@ -74,7 +82,7 @@ namespace Fabrick.ENGINE.CORE
         }
         private void DeveloperEditorComponentUpdate()
         {
-            EDITOR_MANAGER.Update((float)DeltaTime);
+            EDITOR_MANAGER.Update(this);
         }
     }
 }

@@ -12,19 +12,23 @@ namespace Fabrick.ENGINE.EDITOR
 {
     public class FABRICK_DIALOGUE_EDITOR
     {
+        FABRICK_ENGINE? Engine;
         internal LIST_WINDOW LIST_WINDOW = new();
         private static List<MENU_ITEM_ENTITY> ScenarioList = new List<MENU_ITEM_ENTITY>();
         public bool IsRun = true;
 
-        public void Initialize()
+        public void Initialize(FABRICK_ENGINE Engine)
         {
+            this.Engine = Engine;
             LIST_WINDOW.Initialize("Scenario List", new Vector2(20, 75));
             FABRICK_DEBUG.Log("[FABRICK_DIALOGUE_EDITOR] Initialized");
         }
-        public void Update()
+
+        public void Update(FABRICK_ENGINE Engine)
         {
             if (IsRun)
             {
+                this.Engine = Engine;
                 // Cancel Module Pin Connect 
                 if (FABRICK_DIALOGUE_EDITOR_MANAGER.ModuleWantToConnect.Length > 0 && FABRICK_INPUT.IsKeyDown(SDL.Scancode.Escape))
                 {
@@ -79,7 +83,7 @@ namespace Fabrick.ENGINE.EDITOR
                 FABRICK_DEBUG.Log("[FABRICK_DIALOGUE_EDITOR] VN Scene: " + FABRICK_SCENARIO_MANAGER.VisualNovelSceneName);
                 if (FABRICK_SCENE_MANAGER.OverlaySceneList.ContainsKey(FABRICK_SCENARIO_MANAGER.VisualNovelSceneName) && FABRICK_SCENE_MANAGER.OverlaySceneList[FABRICK_SCENARIO_MANAGER.VisualNovelSceneName].Initialized == false)
                 {
-                    FABRICK_SCENE_MANAGER.OverlaySceneList[FABRICK_SCENARIO_MANAGER.VisualNovelSceneName].SceneInitialize();
+                    if(Engine != null) FABRICK_SCENE_MANAGER.OverlaySceneList[FABRICK_SCENARIO_MANAGER.VisualNovelSceneName].SceneInitialize(Engine);
                 }
                 
                 FABRICK_DEBUG.Log("[FABRICK_DIALOGUE_EDITOR] Set Current Scenario Editing to: " + ScenarioName);

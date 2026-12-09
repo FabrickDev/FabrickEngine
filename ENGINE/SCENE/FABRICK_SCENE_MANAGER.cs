@@ -158,7 +158,7 @@ namespace Fabrick.ENGINE.SCENE_MANAGER
             // Initialize Scene Handle
             if (SceneList[Name].Initialized == false)
             {
-                SceneList[Name].SceneInitialize();
+                SceneList[Name].SceneInitialize(Engine);
             }
 
             CurrentSceneName = Name;
@@ -183,7 +183,7 @@ namespace Fabrick.ENGINE.SCENE_MANAGER
             // Trigger Current Scene to Leave
             if (OverlaySceneList[Name].Initialized == false)
             {
-                OverlaySceneList[Name].SceneInitialize();
+                OverlaySceneList[Name].SceneInitialize(Engine);
             }
 
             if (!IsPauseAllOverlayScene || IsPauseAllOverlaySceneOnceUpdate)

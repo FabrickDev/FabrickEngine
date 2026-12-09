@@ -74,6 +74,7 @@ namespace Fabrick.ENGINE.SCENE_MANAGER
         }
         public override void Leave()
         {
+            FABRICK_SCENARIO_MANAGER.VisualNovelRunning = false;
             FABRICK_SCENARIO_MANAGER.CoiceEntity = null;
             FABRICK_SCENARIO_MANAGER.ThisDialogueText = null;
             FABRICK_SCENARIO_MANAGER.PortraitsCastList.Clear();

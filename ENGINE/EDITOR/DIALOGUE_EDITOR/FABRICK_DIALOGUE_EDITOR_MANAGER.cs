@@ -1,4 +1,5 @@
 using System.Numerics;
+using Fabrick.ENGINE.CORE;
 using Fabrick.ENGINE.EDITOR.DIALOGUE_EDITOR;
 using Fabrick.ENGINE.PHYSICS;
 using Fabrick.ENGINE.SCENE_MANAGER;
@@ -19,14 +20,14 @@ namespace Fabrick.ENGINE.EDITOR
         internal static Vector2 MinWorkingArea = new Vector2(0, 75);
         internal static Box ListWindowBox = new(Vector2.Zero, Vector2.Zero, Vector2.Zero);
 
-        public static void Initialize()
+        public static void Initialize(FABRICK_ENGINE Engine)
         {
-            DIALOGUE_EDITOR.Initialize();
+            DIALOGUE_EDITOR.Initialize(Engine);
         }
-        public static void Update()
+        public static void Update(FABRICK_ENGINE Engine)
         {
             UpdateableCurrentEditorType();
-            DIALOGUE_EDITOR.Update();
+            DIALOGUE_EDITOR.Update(Engine);
             ListWindowBox = DIALOGUE_EDITOR.LIST_WINDOW.GetWindowBox();
         }
 

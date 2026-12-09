@@ -1,4 +1,5 @@
 using System.Numerics;
+using Fabrick.ENGINE.CORE;
 using Fabrick.ENGINE.DEBUG;
 using Fabrick.ENGINE.EDITOR.ITEMS;
 using Fabrick.ENGINE.EDITOR.SCENE;
@@ -50,7 +51,7 @@ namespace Fabrick.ENGINE.EDITOR
 
         private static EditorOperation CurrentOperation;
 
-        public void Initialize()
+        public void Initialize(FABRICK_ENGINE Engine)
         {
             CreateListTabItem();
             TAB_LIST_MENU.Initialize(Vector2.Zero);
@@ -58,11 +59,11 @@ namespace Fabrick.ENGINE.EDITOR
             
             SCENE_EDITOR_MANAGER.Initialize();
             ENTITY_SCENE_EDITOR_MANAGER.Initialize();
-            FABRICK_DIALOGUE_EDITOR_MANAGER.Initialize();
+            FABRICK_DIALOGUE_EDITOR_MANAGER.Initialize(Engine);
 
             CurrentOperation = EditorOperation.None;
         }
-        public void Update(float DeltaTime)
+        public void Update(FABRICK_ENGINE Engine)
         {
             Hotkeys();
             TAB_LIST_MENU.Update(TAB_LIST_ITEM);
@@ -73,7 +74,7 @@ namespace Fabrick.ENGINE.EDITOR
                 DevCameraAssign();
                 RunOnce = true;
             }
-            DevCameraControl(DeltaTime);
+            DevCameraControl(Engine.DeltaTime);
             switch (CurrentOperation)
             {
                 case EditorOperation.SceneEditor:
@@ -83,7 +84,7 @@ namespace Fabrick.ENGINE.EDITOR
                     ENTITY_SCENE_EDITOR_MANAGER.Update();
                 break;
                 case EditorOperation.DialogueEditor:
-                    FABRICK_DIALOGUE_EDITOR_MANAGER.Update();
+                    FABRICK_DIALOGUE_EDITOR_MANAGER.Update(Engine);
                 break;
             }
             SetChangeAbleFocusWindowBackOnClick();

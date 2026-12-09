@@ -1,18 +1,23 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
 using Fabrick.ENGINE.MATH;
 
 namespace Fabrick.ENGINE.ENTITY
 {
     public class FABRICK_TRANSFORM
     {
-        public float PositionX = 0f;
-        public float PositionY = 0f;
-        public float SizeX, SizeY = 0f;
-        public float CenterPointX, CenterPointY = 0f;
-        public float Angle = 0f;
+        public float PositionX {get; set; } = 0f;
+        public float PositionY {get; set; } = 0f;
+        public float SizeX {get; set; } = 1f;
+        public float SizeY {get; set; } = 1f;
+        public float CenterPointX {get; set; } = 0f;
+        public float CenterPointY {get; set; } = 0f;
+        public float Angle {get; set; } = 0f;
+        public FABRICK_TRANSFORM() {}
+
+        [JsonIgnore]
         public float Sin = 0f;
         public float Cos = 0f;
-
         public readonly static FABRICK_TRANSFORM Zero = new FABRICK_TRANSFORM(0f, 0f, 0f, 0f, 0f);
 
         public FABRICK_TRANSFORM(Vector2 Position, Vector2 Size, float Angle)
@@ -74,6 +79,11 @@ namespace Fabrick.ENGINE.ENTITY
             _new.X = (PositionX - CenterPointX) * GetCos() + (PositionY - CenterPointY) * GetSin();
             _new.Y = (PositionX - CenterPointX) * GetSin() + (PositionY - CenterPointY) * GetCos();
             return _new;
+        }
+        public void SetActualPosition(Vector2 Pos)
+        {
+            PositionX = Pos.X;
+            PositionY = Pos.Y;
         }
         public Vector2 GetActualPosition()
         {

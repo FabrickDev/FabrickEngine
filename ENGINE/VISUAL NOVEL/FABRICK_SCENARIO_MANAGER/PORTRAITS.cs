@@ -10,7 +10,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
             FABRICK_DEBUG.Log($"[FABRICK_SCENARIO_MANAGER] Assigning Cast: {Name}");
             if (PortraitsCastList.ContainsKey(Name))
             {
-                FABRICK_DEBUG.SimpleMessageWarning($"[FABRICK_SCENARIO_MANAGER] Cannot Assign Postrais Cast: {Name} cus its already exist!!");
+                //FABRICK_DEBUG.SimpleMessageWarning($"[FABRICK_SCENARIO_MANAGER] Cannot Assign Postrais Cast: {Name} cus its already exist!!");
                 return;
             }
             PortraitsCastList[Name] = PostraitsCastTemplate;
@@ -47,7 +47,7 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
         {
             foreach (FABRICK_VISUAL_NOVEL_PORTRAIT_CHAR ThisChar in PortraitsCastList.Values)
             {
-                ThisChar.EntityInitialize();
+                if(ThisEngine != null) ThisChar.EntityInitialize(ThisEngine);
             }
         }
         internal static void PortraitUpdate()

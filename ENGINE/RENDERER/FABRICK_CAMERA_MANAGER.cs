@@ -128,7 +128,7 @@ namespace Fabrick.ENGINE.RENDERER
             ThisEngine = ENGINE;
             FABRICK_CAMERA DefaultCamera = new FABRICK_CAMERA(Vector2.Zero, ThisEngine.GetLogicalResolution(), FABRICK_CAMERA_ALIGN.MidCenter);
             AssignCamera("Default", DefaultCamera);
-            CurrentCamera = "Default";
+            SetCurrentCamera("Default");
         }
         public static void SetCurrentCamera(string Name)
         {

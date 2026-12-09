@@ -22,7 +22,7 @@ namespace Fabrick.ENGINE.ENTITY
                     return;
                 }
             }
-            ENTITY_LIST_TEMPLATE.Add(Entity);
+            ENTITY_LIST_TEMPLATE.Add(Entity.Clone());
         }
         public static void AssignEntityList(string Name, int Id, string Category, int EntityOrder, bool Unremovable = false)
         {
@@ -36,15 +36,15 @@ namespace Fabrick.ENGINE.ENTITY
                     if (Unremovable)
                     {
                         UNREMOVABLE_ENTITY_LIST.Add(ENTITYY);
-                        UNREMOVABLE_ENTITY_LIST[UNREMOVABLE_ENTITY_LIST.Count - 1].EntityOrder = EntityOrder;
-                        UNREMOVABLE_ENTITY_LIST[UNREMOVABLE_ENTITY_LIST.Count - 1].Unremovable = true;
+                        UNREMOVABLE_ENTITY_LIST[^1].EntityOrder = EntityOrder;
+                        UNREMOVABLE_ENTITY_LIST[^1].Unremovable = true;
                         FABRICK_DEBUG.Log($"[ENTITY_MANAGER] Assigned to list this entity as Unremovable Entity: {Name}; Id: {Id}; Category: {Category};");
                     }
                     else
                     {
                         ENTITY_LIST.Add(ENTITYY);
-                        ENTITY_LIST[ENTITY_LIST.Count - 1].EntityOrder = EntityOrder;
-                        ENTITY_LIST[ENTITY_LIST.Count - 1].Unremovable = false;
+                        ENTITY_LIST[^1].EntityOrder = EntityOrder;
+                        ENTITY_LIST[^1].Unremovable = false;
                         FABRICK_DEBUG.Log($"[ENTITY_MANAGER] Assigned to list this entity as Normal Entity: {Name}; Id: {Id}; Category: {Category};");
                     }
                     return;
@@ -103,37 +103,37 @@ namespace Fabrick.ENGINE.ENTITY
             }
             UNREMOVABLE_ENTITY_LIST.Clear();
         }
-        public static void InitializeAllEntity()
+        public static void InitializeAllEntity(FABRICK_ENGINE Engine)
         {
-            for (int i = 0; i < ENTITY_LIST.Count; i++)
+            foreach(FABRICK_ENTITY ThisEntity in ENTITY_LIST)
             {
-                ENTITY_LIST[i].EntityInitialize();
+                ThisEntity.EntityInitialize(Engine);
             }
-            for (int i = 0; i < UNREMOVABLE_ENTITY_LIST.Count; i++)
+            foreach (FABRICK_ENTITY ThisEntity in UNREMOVABLE_ENTITY_LIST)
             {
-                UNREMOVABLE_ENTITY_LIST[i].EntityInitialize();
+                ThisEntity.EntityInitialize(Engine);
             }
         }
         public static void UpdateAllEntity(FABRICK_ENGINE Engine)
         {
-            for (int i = 0; i < ENTITY_LIST.Count; i++)
+            foreach(FABRICK_ENTITY ThisEntity in ENTITY_LIST)
             {
-                ENTITY_LIST[i].EntityUpdate(Engine);
+                ThisEntity.EntityUpdate(Engine);
             }
-            for (int i = 0; i < UNREMOVABLE_ENTITY_LIST.Count; i++)
+            foreach (FABRICK_ENTITY ThisEntity in UNREMOVABLE_ENTITY_LIST)
             {
-                UNREMOVABLE_ENTITY_LIST[i].EntityUpdate(Engine);
+                ThisEntity.EntityUpdate(Engine);
             }
         }
         public static void RenderAllEntity()
         {
-            for (int i = 0; i < ENTITY_LIST.Count; i++)
+            foreach(FABRICK_ENTITY ThisEntity in ENTITY_LIST)
             {
-                ENTITY_LIST[i].EntityRender();
+                ThisEntity.EntityRender();
             }
-            for (int i = 0; i < UNREMOVABLE_ENTITY_LIST.Count; i++)
+            foreach (FABRICK_ENTITY ThisEntity in UNREMOVABLE_ENTITY_LIST)
             {
-                UNREMOVABLE_ENTITY_LIST[i].EntityRender();
+                ThisEntity.EntityRender();
             }
         }
         public static FABRICK_ENTITY GetEntity(string Name, int Id, string Category)

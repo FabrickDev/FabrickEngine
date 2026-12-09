@@ -63,17 +63,17 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
             {
                 if (isFlipped)
                 {
-                    FABRICK_DRAW_TEXTURE.RenderTexture(Portrait_CurrentVariantTexture, this.PortraitTransform.GetPosition(), this.PortraitTransform.GetSize(), TransparencyPortrait, true, 1, SDL3.SDL.FlipMode.Horizontal);
+                    FABRICK_DRAW_TEXTURE.RenderTexture(Portrait_CurrentVariantTexture, this.PortraitTransform.GetPosition(), this.PortraitTransform.GetSize(), 0, TransparencyPortrait, true, 1, SDL3.SDL.FlipMode.Horizontal);
                 }
                 else
                 {
-                    FABRICK_DRAW_TEXTURE.RenderTexture(Portrait_CurrentVariantTexture, this.PortraitTransform.GetPosition(), this.PortraitTransform.GetSize(), TransparencyPortrait, true);
+                    FABRICK_DRAW_TEXTURE.RenderTexture(Portrait_CurrentVariantTexture, this.PortraitTransform.GetPosition(), this.PortraitTransform.GetSize(), 0, TransparencyPortrait, true);
                 }
             }
             // Render Frame
             if (FrameTextureName.Length > 0)
             {
-                FABRICK_DRAW_TEXTURE.RenderTexture(FrameTextureName, this.PortraitTransform.GetPosition() + FRAMEPos, this.PortraitTransform.GetSize() + FRAMESize, TransparencyFrame, true);
+                FABRICK_DRAW_TEXTURE.RenderTexture(FrameTextureName, this.PortraitTransform.GetPosition() + FRAMEPos, this.PortraitTransform.GetSize() + FRAMESize, 0, TransparencyFrame, true);
             }
         }
         public void AssignSpriteSheetPortrait()

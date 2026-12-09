@@ -56,17 +56,6 @@ namespace Fabrick.ENGINE.VISUAL_NOVEL
                 NextModuleToExecute.Clear();
                 CoiceList.Clear();
                 CurrentScenario = ThisScenario;
-                for (int i = 0; i < ScenarioList[ThisScenario].Count; i++)
-                {
-                    ScenarioList[CurrentScenario][i].IsFinishedModule = false;
-                }
-            }
-        }
-        private static void AddNextModuleList(List<string> ModuleList)
-        {
-            foreach (string ThisModuleId in ModuleList)
-            {
-                NextModuleToExecute.Add(ThisModuleId);
             }
         }
         private static void SetNextListScenario(List<string> Scenarios)

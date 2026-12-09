@@ -53,37 +53,42 @@ namespace Fabrick.ENGINE.RENDERER
     {
         public Vector2 Pos = Vector2.Zero;
         public Vector2 Size = Vector2.Zero;
+        public SPRITE_COOR_DATA(Vector2 Pos, Vector2 Size)
+        {
+            this.Pos = Pos;
+            this.Size = Size;
+        }
     }
     public class SPRITE_SHEET_MANAGER
     {
         internal static float DeltaTime = 0;
         private static string SPRITE_SHEET_CATEGORY = "@FABRICK_SPRITE_SHEET.";
-        private static Dictionary<string, SPRITE_SHEET> SpriteSheetList = new Dictionary<string, SPRITE_SHEET>();
+        internal static Dictionary<string, SPRITE_SHEET> SpriteSheetList = new Dictionary<string, SPRITE_SHEET>();
         private static Dictionary<string, SPRITE_ANIMATION> SpriteAnimationList = new Dictionary<string, SPRITE_ANIMATION>();
         private static Dictionary<string, PLAY_SPRITE_ANIMATION_WORKER> AutoPlaySpriteAnimationWorker = new();
 
-        public static void AssignTextureSpriteSheet(string Name, string Category, string Directory, string Filename, bool EnginePath = true, string FileFormat = "png")
+        public static void AssignTextureSpriteSheet(string TextureName, string TextureCategory, string Directory, string Filename, bool EnginePath = true, string FileFormat = "png")
         {
-            FABRICK_TEXTURE_MANAGER.AssignTexture(SPRITE_SHEET_CATEGORY + Category + "." + Name, Directory, Filename, EnginePath, FileFormat);
+            FABRICK_TEXTURE_MANAGER.AssignTexture(SPRITE_SHEET_CATEGORY + TextureCategory + "." + TextureName, Directory, Filename, EnginePath, FileFormat);
         }
-        public static string GetSpriteTextureName(string Name, string Category)
+        public static string GetSpriteTextureName(string TextureName, string TextureCategory)
         {
-            if (!FABRICK_TEXTURE_MANAGER.TextureDataList.ContainsKey(SPRITE_SHEET_CATEGORY + Category + "." + Name))
-            {
-                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot find Sprite named: {Name}");
-                return "";
-            }
-            return SPRITE_SHEET_CATEGORY + Category + "." + Name;
+            // if (!FABRICK_TEXTURE_MANAGER.TextureDataList.ContainsKey(SPRITE_SHEET_CATEGORY + TextureCategory + "." + TextureName))
+            // {
+            //     FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER @ GetSpriteTextureName] Cannot find Sprite Name: {TextureName}, Category: {TextureCategory}, Cus Texture Data didn't exist!");
+            //     return "";
+            // }
+            return SPRITE_SHEET_CATEGORY + TextureCategory + "." + TextureName;
         } 
 
         // Create Source Position and Size in SpriteSheetList
-        public static void CreateSpriteSheet(string SpriteSheetName, string Category, string TextureName, Vector2 SourcePos, Vector2 SourceSize)
+        public static bool CreateSpriteSheet(string SpriteName, string SpriteCategory, string TextureName, string TextureCategory, Vector2 SourcePos, Vector2 SourceSize)
         {
-            string TexSprite = SPRITE_SHEET_CATEGORY + Category + "." + TextureName;
+            string TexSprite = SPRITE_SHEET_CATEGORY + TextureCategory + "." + TextureName;
             if (!FABRICK_TEXTURE_MANAGER.TextureDataList.ContainsKey(TexSprite))
             {
-                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot Create Sprite Sheet, Cus {SpriteSheetName} didn't exist!");
-                return;
+                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot Create Sprite Sheet, Cus Texture Data: {TexSprite} didn't exist!");
+                return false;
             }
             SPRITE_SHEET S = new();
             S.SRC.X = SourcePos.X;
@@ -92,28 +97,44 @@ namespace Fabrick.ENGINE.RENDERER
             S.SRC.H = SourceSize.Y;
             S.TextureName = TexSprite;
 
-            if (SpriteSheetList.ContainsKey(Category + "." + SpriteSheetName))
+            if (SpriteSheetList.ContainsKey(SpriteCategory + "." + SpriteName))
             {
-                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot Create Sprite Already Exist Sheet: {SpriteSheetName}, Category: {Category}");
-                return;
+                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot Create Sprite Already Exist Sheet: {SpriteName}, Category: {SpriteCategory}, TextureName: {TextureName}");
+                return false;
             }
-            SpriteSheetList.Add(Category + "." + SpriteSheetName, S);
-            FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Created Sprite Sheet: {SpriteSheetName}, Category: {Category}, TextureName: {TextureName}");
+            SpriteSheetList.Add(SpriteCategory + "." + SpriteName, S);
+            FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Created Sprite Sheet: {SpriteName}, Category: {SpriteCategory}, TextureName: {TextureName}, SourcePos: {SourcePos}, SourceSize: {SourceSize}");
+            return true;
         }
-        public static string GetSpriteSheetNameBySheetName(string SheetName, string Category)
+        public static void PrintAllSpriteSheet(string Category)
         {
-            string thisName = "";
+            FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Printing all Sprite Sheets in Category: {Category}");
+            foreach (string ThisKey in SpriteSheetList.Keys)
+            {
+                if (ThisKey.StartsWith(Category + "."))
+                {
+                    FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] - {ThisKey}");
+                }
+            }
+        }
+        public static SPRITE_SHEET GetSpriteSheetNameBySheetName(string SheetName, string Category)
+        {
+            SPRITE_SHEET thisName = new();
             foreach (string ThisKey in SpriteSheetList.Keys)
             {
                 if (ThisKey == Category + "." + SheetName)
                 {
-                    thisName = SpriteSheetList[ThisKey].TextureName;
+                    thisName = SpriteSheetList[ThisKey];
                 }
             }
             return thisName;
         }
 
         // Transform must contain: {Position, Angle, Size, CenterPoint}
+        public static void RenderSprite(SPRITE_SHEET Sprite)
+        {
+            
+        }
         public static void RenderSprite(string SpriteSheetName, string Category, FABRICK_TRANSFORM Transform, float Transparency = 0f, bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None, float Parallax = 1)
         {
             if (!SpriteSheetList.ContainsKey(Category + "." + SpriteSheetName))
@@ -125,7 +146,7 @@ namespace Fabrick.ENGINE.RENDERER
             Vector2 SRC_POS = new Vector2(S.SRC.X, S.SRC.Y);
             Vector2 SRC_SIZE = new Vector2(S.SRC.W, S.SRC.H);
             //F RenderTexture(string name, Vector2 DPos, Vector2 DSize, Vector2 SPos, Vector2 SSize, float Angle, Vector2 CenterPoint)
-            FABRICK_TEXTURE_MANAGER.RenderTexture(S.TextureName, Transform.GetPosition(), Transform.GetSize(), SRC_POS, SRC_SIZE, Transform.GetAngle(), Transform.GetCenterPoint(), Transparency, isUi, Flip, Parallax);
+            FABRICK_TEXTURE_MANAGER.RenderTexture(S.TextureName, Transform.GetActualPosition(), Transform.GetSize(), SRC_POS, SRC_SIZE, Transform.GetAngle(), Transform.GetCenterPoint(), Transparency, isUi, Flip, Parallax);
         }
         public static void RenderSprite(string FinalSpriteSheetName, FABRICK_TRANSFORM Transform, float Transparency = 0f, bool isUi = false, SDL.FlipMode Flip = SDL.FlipMode.None, float Parallax = 1)
         {
@@ -224,6 +245,7 @@ namespace Fabrick.ENGINE.RENDERER
             string ThisAnim = Category + "." + Name;
             if (!SpriteAnimationList.ContainsKey(ThisAnim))
             {
+                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot AutoPlay Sprite Animation, Cus {ThisAnim} didn't exist!");
                 return null;
             }
             // Create Worker
@@ -231,6 +253,7 @@ namespace Fabrick.ENGINE.RENDERER
             {
                 AutoPlaySpriteAnimationWorker.Add(KeyWorker, new());
                 AutoPlaySpriteAnimationWorker[KeyWorker].InUse = true;
+                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Created new AutoPlay Worker: {KeyWorker}");
                 return null;
             }
             else if(SpriteAnimationList.ContainsKey(Category + "." + Name))
@@ -239,6 +262,7 @@ namespace Fabrick.ENGINE.RENDERER
                 AutoPlaySpriteAnimationWorker[KeyWorker].AnimTime += DeltaTime;
                 float TimeFloat = AutoPlaySpriteAnimationWorker[KeyWorker].AnimTime * FPS;
                 AutoPlaySpriteAnimationWorker[KeyWorker].PlayFrame = (int)TimeFloat % SpriteAnimationList[ThisAnim].SpriteSheet.Count;
+                //FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] AutoPlay Worker: {KeyWorker}, Frame: {AutoPlaySpriteAnimationWorker[KeyWorker].PlayFrame}, TimeFloat: {TimeFloat}, AnimTime: {AutoPlaySpriteAnimationWorker[KeyWorker].AnimTime}");
             }
 
             // Final Moment
@@ -249,6 +273,7 @@ namespace Fabrick.ENGINE.RENDERER
         {
             if (SpriteAnimation is null)
             {
+                FABRICK_DEBUG.Log($"[SPRITE_SHEET_MANAGER] Cannot Render Sprite Animation, Cus SpriteAnimation is null!");
                 return;
             }
             Transform.SetCenterPoint(SpriteAnimation.CenterPoint.X, SpriteAnimation.CenterPoint.Y);
